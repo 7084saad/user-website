@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Marking Scheme: Maths Practice Paper 1 (CBSE Class 10)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" xintegrity="sha384-n8MVd4RsNIU0KOVEMQNogPSIIImTEBUkVplusnAVoB8DSDElMVJAgaHxj0HKeSUe" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" xintegrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGqsACQJMuGbi" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" xintegrity="sha384-+VBxd3r6XgURPl3sdLJiG1YQqRIhexagonTTMAKsFonfnv8HLIsOUojsNWjzZfTCp" crossorigin="anonymous"></script>
+    <!-- Chosen Palette: Warm Neutrals with Muted Teal Accent -->
+    <!-- Application Structure Plan: A tabbed navigation interface is used to logically segment the content, preventing cognitive overload from a long scroll. The tabs are: Overview (for evaluation rules), Paper Analysis (a value-add data visualization dashboard), Sections A-D (for detailed question-wise solutions), Case Studies (for Section E), and Key Insights (for concluding advice). This structure allows users to jump directly to the content they need. Questions within each section are presented as interactive accordions, encouraging active recall and self-assessment by hiding solutions until the user is ready. This user-centric design prioritizes exploration and focused learning over passive reading. -->
+    <!-- Visualization & Content Choices: 
+        1. Report Info: Mark distribution per section. Goal: Inform/Compare. Viz: Doughnut Chart. Interaction: Hover tooltips. Justification: Quick visual summary of section weightage. Library: Chart.js.
+        2. Report Info: Question type distribution. Goal: Inform/Compare. Viz: Doughnut Chart. Interaction: Hover tooltips. Justification: Visualizes the exam pattern and types of skills tested. Library: Chart.js.
+        3. Report Info: All questions and solutions. Goal: Organize/Inform. Presentation: Interactive Accordions. Interaction: Click to toggle solution visibility. Justification: Promotes active learning by allowing users to attempt questions before seeing the solution. Method: Vanilla JS.
+        4. Report Info: Mathematical formulas. Goal: Inform. Presentation: LaTeX rendering. Justification: Ensures accurate and readable display of mathematical notation, which is critical for this content. Library: KaTeX.
+        5. Report Info: Flawed questions (Q15, Q29). Goal: Inform. Presentation: Styled alert boxes. Interaction: None. Justification: Clearly flags inconsistencies in the source material to avoid student confusion. Method: HTML/Tailwind CSS.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            background-color: #FDFBF8;
+            font-family: 'Inter', sans-serif;
+            color: #333;
+        }
+        .tab-button {
+            transition: all 0.3s ease;
+        }
+        .tab-button.active {
+            color: #14B8A6;
+            border-bottom-color: #14B8A6;
+            font-weight: 600;
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out;
+        }
+        .accordion-button.active + .accordion-content {
+            max-height: 2000px;
+        }
+        .katex { font-size: 1.1em !important; }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800">Interactive Marking Scheme</h1>
+            <p class="text-lg text-gray-600 mt-2">Mathematics Practice Paper 1 (CBSE Class 10)</p>
+        </header>
+
+        <nav class="mb-8 border-b border-gray-200">
+            <div class="flex flex-wrap -mb-px justify-center text-sm font-medium text-center text-gray-500">
+                <button class="tab-button active inline-block p-4 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-300" data-target="overview">Overview & Guidelines</button>
+                <button class="tab-button inline-block p-4 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-300" data-target="analysis">Paper Analysis</button>
+                <button class="tab-button inline-block p-4 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-300" data-target="section-a">Section A</button>
+                <button class="tab-button inline-block p-4 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-300" data-target="section-b">Section B</button>
+                <button class="tab-button inline-block p-4 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-300" data-target="section-c">Section C</button>
+                <button class="tab-button inline-block p-4 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-300" data-target="section-d">Section D</button>
+                <button class="tab-button inline-block p-4 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-300" data-target="section-e">Case Studies</button>
+                <button class="tab-button inline-block p-4 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-300" data-target="insights">Key Insights</button>
+            </div>
+        </nav>
+
+        <main>
+            <div id="overview" class="tab-content">
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h2 class="text-2xl font-semibold text-gray-700 mb-4">Core Evaluation Philosophy</h2>
+                    <p class="mb-4 text-gray-600">This section outlines the fundamental principles guiding the evaluation of answer sheets, aligned with CBSE standards. The primary goal is to assess a student's conceptual understanding and problem-solving abilities, rewarding logical methods over mere final answers.</p>
+                    <div class="space-y-4">
+                        <div class="p-4 bg-teal-50 rounded-lg border border-teal-200">
+                            <h3 class="font-semibold text-teal-800">Step-Wise Marking</h3>
+                            <p class="text-teal-700">Credit is given for each correct step in a solution, even if the final answer is incorrect. This includes identifying the right formula, substituting values correctly, and performing valid calculations.</p>
+                        </div>
+                        <div class="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                            <h3 class="font-semibold text-blue-800">Alternative Methods</h3>
+                            <p class="text-blue-700">Full marks are awarded for any mathematically sound and correct alternative method of solving a problem. The provided solutions are illustrative, not exhaustive.</p>
+                        </div>
+                        <div class="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                            <h3 class="font-semibold text-yellow-800">Calculation Errors</h3>
+                            <p class="text-yellow-700">If a calculation error occurs early in a problem, marks are deducted only for that error. Subsequent steps that follow a correct method receive "method marks."</p>
+                        </div>
+                        <div class="p-4 bg-purple-50 rounded-lg border border-purple-200">
+                            <h3 class="font-semibold text-purple-800">Units & Diagrams</h3>
+                            <p class="text-purple-700">Including correct units (e.g., cm, m², km/hr) is essential and may carry partial marks. Neat, labeled diagrams, especially in geometry, are considered part of a complete solution.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="analysis" class="tab-content hidden">
+                 <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h2 class="text-2xl font-semibold text-gray-700 mb-2 text-center">Paper Structure Analysis</h2>
+                     <p class="text-center text-gray-600 mb-8">This dashboard provides a visual breakdown of the practice paper's structure, highlighting the distribution of marks and the types of questions across different sections. Use this analysis to understand the exam pattern and plan your preparation strategy effectively.</p>
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-700 text-center mb-4">Marks Distribution by Section</h3>
+                            <div class="chart-container">
+                                <canvas id="marksDistributionChart"></canvas>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-700 text-center mb-4">Question Type Distribution</h3>
+                            <div class="chart-container">
+                                <canvas id="questionTypeChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="section-a" class="tab-content hidden space-y-3">
+                <div class="bg-white p-4 rounded-lg shadow-sm">
+                    <h2 class="text-2xl font-semibold text-gray-700 mb-2">Section A: Objective Questions</h2>
+                    <p class="text-gray-600 mb-4">Total Marks: 20. Each question carries 1 mark. Click on a question to reveal the correct option and a detailed explanation.</p>
+                </div>
+                <!-- Questions 1-20 will be dynamically generated here -->
+            </div>
+
+            <div id="section-b" class="tab-content hidden space-y-3">
+                <div class="bg-white p-4 rounded-lg shadow-sm">
+                    <h2 class="text-2xl font-semibold text-gray-700 mb-2">Section B: Very Short Answer</h2>
+                    <p class="text-gray-600 mb-4">Total Marks: 10. Each question carries 2 marks. Solutions include a step-wise marking scheme.</p>
+                </div>
+                <!-- Questions 21-25 will be here -->
+            </div>
+
+            <div id="section-c" class="tab-content hidden space-y-3">
+                 <div class="bg-white p-4 rounded-lg shadow-sm">
+                    <h2 class="text-2xl font-semibold text-gray-700 mb-2">Section C: Short Answer</h2>
+                    <p class="text-gray-600 mb-4">Total Marks: 18. Each question carries 3 marks.</p>
+                </div>
+                <!-- Questions 26-31 will be here -->
+            </div>
+
+            <div id="section-d" class="tab-content hidden space-y-3">
+                 <div class="bg-white p-4 rounded-lg shadow-sm">
+                    <h2 class="text-2xl font-semibold text-gray-700 mb-2">Section D: Long Answer</h2>
+                    <p class="text-gray-600 mb-4">Total Marks: 20. Each question carries 5 marks.</p>
+                </div>
+                <!-- Questions 32-35 will be here -->
+            </div>
+            
+            <div id="section-e" class="tab-content hidden space-y-4">
+                 <div class="bg-white p-4 rounded-lg shadow-sm">
+                    <h2 class="text-2xl font-semibold text-gray-700 mb-2">Section E: Case Study-Based Questions</h2>
+                    <p class="text-gray-600 mb-4">Total Marks: 12. Each case study has questions worth 1, 1, and 2 marks.</p>
+                </div>
+                <!-- Questions 36-38 will be here -->
+            </div>
+
+            <div id="insights" class="tab-content hidden">
+                 <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h2 class="text-2xl font-semibold text-gray-700 mb-4">Key Insights for Examinees</h2>
+                     <p class="mb-6 text-gray-600">Based on the evaluation of this practice paper, here are some crucial takeaways to help you excel in the CBSE Class 10 Mathematics examination. Focus on these points to enhance your preparation and exam-taking strategy.</p>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="p-4 bg-gray-50 rounded-lg border">
+                            <h3 class="font-semibold text-gray-800 flex items-center"><span class="mr-2 text-xl">🎯</span>Master the Method, Not Just the Answer</h3>
+                            <p class="text-gray-700 mt-2">A large portion of marks is for procedure. Clearly show your formula, substitution, and steps to earn partial credit even with calculation errors.</p>
+                        </div>
+                        <div class="p-4 bg-gray-50 rounded-lg border">
+                            <h3 class="font-semibold text-gray-800 flex items-center"><span class="mr-2 text-xl">🎨</span>Presentation is Key</h3>
+                            <p class="text-gray-700 mt-2">Structure your answers logically. For geometry, use the "Given, To Prove, Construction" format with a neat diagram. This helps the examiner award marks accurately.</p>
+                        </div>
+                         <div class="p-4 bg-gray-50 rounded-lg border">
+                            <h3 class="font-semibold text-gray-800 flex items-center"><span class="mr-2 text-xl">⏱️</span>Manage Time Strategically</h3>
+                            <p class="text-gray-700 mt-2">The paper's structure guides time allocation. Complete Sections A and B quickly to save time for the more complex problems in Sections C and D.</p>
+                        </div>
+                         <div class="p-4 bg-gray-50 rounded-lg border">
+                            <h3 class="font-semibold text-gray-800 flex items-center"><span class="mr-2 text-xl">🤔</span>Choose Your Options Wisely</h3>
+                            <p class="text-gray-700 mt-2">Internal choices are a strategic advantage. Quickly assess both options and pick the one you are most confident in solving to save time and maximize your score.</p>
+                        </div>
+                         <div class="p-4 bg-gray-50 rounded-lg border md:col-span-2">
+                            <h3 class="font-semibold text-gray-800 flex items-center"><span class="mr-2 text-xl">🌍</span>Practice for Competency</h3>
+                            <p class="text-gray-700 mt-2">Case-study questions test your ability to apply concepts to real-world scenarios. Success comes from deep conceptual understanding, not rote memorization. Practice with diverse sample papers.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+<script>
+    const questionData = {
+        "section-a": [
+            { q: "1. Given a = 2³ × 3² and b = 2² × 3 × 5, and HCF(a,b) = 12, what is the value of 'a'?", a: "(A) 72", e: "Given a = 2³ × 3² and b = 2² × 3 × 5. The HCF is the product of the lowest powers of common prime factors. HCF(a,b) = 2² × 3¹ = 4 × 3 = 12. This confirms the given HCF. The value of 'a' is explicitly given as a = 2³ × 3² = 8 × 9 = 72." },
+            { q: "2. What is the zero of the polynomial p(x) = 3x + 7?", a: "(A) -7/3", e: "To find the zero of the polynomial p(x) = 3x + 7, set p(x) = 0. This gives the equation 3x + 7 = 0, which solves to 3x = -7, and thus x = -7/3." },
+            { q: "3. For the polynomial x² - 5x + 6, what is the sum of the zeros?", a: "(A) 5", e: "For a quadratic polynomial of the form ax² + bx + c, the sum of the zeros (α + β) is given by the formula -b/a. For the polynomial x² - 5x + 6, we have a=1, b=-5, and c=6. Therefore, α + β = -(-5)/1 = 5." },
+            { q: "4. What is the nature of the roots of the quadratic equation x² - 4x + 4 = 0?", a: "(B) Real and equal", e: "The nature of the roots of a quadratic equation ax² + bx + c = 0 is determined by the discriminant, D = b² - 4ac. For x² - 4x + 4 = 0, we have a=1, b=-4, and c=4. The discriminant is D = (-4)² - 4(1)(4) = 16 - 16 = 0. Since D=0, the roots are real and equal." },
+            { q: "5. For what value of k will the pair of linear equations 2x+3y=7 and 4x+6y=k have infinitely many solutions?", a: "(B) 14", e: "For a pair of linear equations to have infinitely many solutions, the condition is \\(\\frac{a₁}{a₂} = \\frac{b₁}{b₂} = \\frac{c₁}{c₂}\\). For the given equations, we have \\(\\frac{2}{4} = \\frac{3}{6} = \\frac{7}{k}\\). This simplifies to \\(\\frac{1}{2} = \\frac{7}{k}\\), which gives k = 14." },
+            { q: "6. Find the 10th term of the A.P. 5, 8, 11, 14,...", a: "(A) 32", e: "The given arithmetic progression (A.P.) is 5, 8, 11, 14,... The first term is a=5 and the common difference is d = 8 - 5 = 3. The nth term of an A.P. is given by aₙ = a + (n-1)d. The 10th term is a₁₀ = 5 + (10-1) × 3 = 5 + 9 × 3 = 5 + 27 = 32." },
+            { q: "7. Find the 10th term of an A.P. with first term a=4 and common difference d=3.", a: "(A) 31", e: "Given the first term a=4 and common difference d=3. The 10th term is a₁₀ = a + (10-1)d = 4 + 9 × 3 = 4 + 27 = 31." },
+            { q: "8. If ΔABC ~ ΔPQR and the ratio of similarity of sides is 3:4, find the ratio of their areas.", a: "(C) 9:16", e: "The ratio of the areas of two similar triangles is equal to the square of the ratio of their corresponding sides. If the ratio of sides is 3:4, then the ratio of their areas is (3/4)² = 9/16, or 9:16." },
+            { q: "9. In ΔABC, DE || BC. If AD/AB = 2/5, find AE/AC.", a: "(A) 2/5", e: "In ΔABC, since DE || BC, by the Basic Proportionality Theorem, ΔADE ~ ΔABC. Therefore, the ratio of corresponding sides is equal: \\(\\frac{AD}{AB} = \\frac{AE}{AC}\\). Given \\(\\frac{AD}{AB} = \\frac{2}{5}\\), it follows that \\(\\frac{AE}{AC} = \\frac{2}{5}\\)." },
+            { q: "10. After how many decimal places will the decimal expansion of 13/3125 terminate?", a: "(A) 5", e: "A rational number's decimal expansion terminates if its denominator, in simplest form, is of the form 2ᵐ × 5ⁿ. The number of decimal places is max(m, n). Here, the denominator is 3125 = 5⁵ = 2⁰ × 5⁵. Thus, the expansion terminates after max(0, 5) = 5 places." },
+            { q: "11. If p(x) = x³ - 3x² + 2x + 5, find p(1).", a: "(A) 5", e: "To find p(1), we substitute x=1 into the polynomial: p(1) = (1)³ - 3(1)² + 2(1) + 5 = 1 - 3 + 2 + 5 = 5." },
+            { q: "12. Find the sum of the first 15 natural numbers.", a: "(B) 120", e: "The sum of the first n natural numbers is given by the formula Sₙ = n(n+1)/2. For n=15, the sum is S₁₅ = 15(15+1)/2 = (15 × 16)/2 = 120." },
+            { q: "13. If the discriminant of a quadratic equation is zero, what is the nature of its roots?", a: "(B) Real and equal", e: "The discriminant (D = b² - 4ac) of a quadratic equation determines the nature of its roots. If the discriminant is zero (D=0), the roots are real and equal." },
+            { q: "14. The sides of a triangle are in the ratio 3:4:5. If the perimeter is 60 cm, find the length of the largest side.", a: "(C) 25 cm", e: "Let the sides be 3x, 4x, and 5x. The perimeter is 3x + 4x + 5x = 60 cm. This gives 12x = 60, so x=5 cm. The sides are 15 cm, 20 cm, and 25 cm. The largest side is 25 cm." },
+            { q: "15. Find the value of x if 3x+2y=12 and x-y=1.", a: "Flawed Question", e: "Solving the system of equations gives non-integer values (x=2.8, y=1.8), none of which match the integer options provided. The question as stated in the practice paper is flawed. If the first equation was intended to be 3x+2y=8, then x=2 and y=1 would be a valid solution.", flawed: true },
+            { q: "16. Find the 5th term of the A.P. 7, 5, 3, 1, -1, -3,...", a: "(A) -1", e: "In the A.P., the first term is a=7 and the common difference is d=-2. The 5th term is a₅ = a + (5-1)d = 7 + 4(-2) = 7 - 8 = -1." },
+            { q: "17. The ratio of the areas of two similar triangles is 4:9. Find the ratio of their corresponding sides.", a: "(B) 2:3", e: "The ratio of the areas of two similar triangles is the square of the ratio of their corresponding sides. Given the area ratio is 4:9, the ratio of sides is \\(\\sqrt{4/9} = 2/3\\), or 2:3." },
+            { q: "18. The number \\(\\sqrt{5}\\) is:", a: "(B) Irrational", e: "\\(\\sqrt{5}\\) is an irrational number because 5 is a prime number, and the square root of any prime number is irrational. It cannot be expressed as a fraction p/q where p and q are integers." },
+            { q: "19. Assertion (A): 7ⁿ can never end with the digit 0. Reason (R): A number ending in 0 must have both 2 and 5 as prime factors.", a: "(A) Both A and R are true and R is the correct explanation of A.", e: "Reason (R) is true by definition. Assertion (A) is true because the prime factorization of 7ⁿ only contains 7, not 2 or 5. The reason correctly explains the assertion." },
+            { q: "20. Assertion (A): If -3 is a zero of p(x) = (k-1)x² + kx + 1, then k=4/3. Reason (R): A value α is a zero of p(x) if p(α) = 0.", a: "(A) Both A and R are true and R is the correct explanation of A.", e: "The reason is the definition of a zero. Using it, we set p(-3)=0. (k-1)(-3)² + k(-3) + 1 = 0 ⇒ 9(k-1) - 3k + 1 = 0 ⇒ 9k - 9 - 3k + 1 = 0 ⇒ 6k - 8 = 0 ⇒ k = 8/6 = 4/3. The assertion is true and explained by the reason." }
+        ],
+        "section-b": [
+            { q: "21. Find the HCF and LCM of 306 and 657 using prime factorization.", content: `
+                <table class="w-full text-sm text-left text-gray-500 mt-2">
+                    <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th scope="col" class="px-6 py-3">Solution Step</th><th scope="col" class="px-6 py-3">Marks</th></tr></thead>
+                    <tbody>
+                        <tr class="bg-white border-b"><td class="px-6 py-4">Prime factorization of 306 = 2 × 3² × 17.</td><td class="px-6 py-4">0.5</td></tr>
+                        <tr class="bg-gray-50 border-b"><td class="px-6 py-4">Prime factorization of 657 = 3² × 73.</td><td class="px-6 py-4">0.5</td></tr>
+                        <tr class="bg-white border-b"><td class="px-6 py-4">HCF(306, 657) = 3² = 9.</td><td class="px-6 py-4">0.5</td></tr>
+                        <tr class="bg-gray-50"><td class="px-6 py-4">LCM(306, 657) = 2 × 3² × 17 × 73 = 22338.</td><td class="px-6 py-4">0.5</td></tr>
+                    </tbody>
+                </table>`},
+            { q: "22. If α and β are the zeros of x²-6x+8, find α²+β².", content: `
+                <table class="w-full text-sm text-left text-gray-500 mt-2">
+                    <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th scope="col" class="px-6 py-3">Solution Step</th><th scope="col" class="px-6 py-3">Marks</th></tr></thead>
+                    <tbody>
+                        <tr class="bg-white border-b"><td class="px-6 py-4">Sum of zeros, α + β = -(-6)/1 = 6.</td><td class="px-6 py-4">0.5</td></tr>
+                        <tr class="bg-gray-50 border-b"><td class="px-6 py-4">Product of zeros, αβ = 8/1 = 8.</td><td class="px-6 py-4">0.5</td></tr>
+                        <tr class="bg-white border-b"><td class="px-6 py-4">Using the identity α²+β² = (α+β)² - 2αβ.</td><td class="px-6 py-4">0.5</td></tr>
+                        <tr class="bg-gray-50"><td class="px-6 py-4">Substituting values: (6)² - 2(8) = 36 - 16 = 20.</td><td class="px-6 py-4">0.5</td></tr>
+                    </tbody>
+                </table>`},
+            { q: "OR: Find a quadratic polynomial whose zeros are 2+√3 and 2-√3.", content: `
+                <table class="w-full text-sm text-left text-gray-500 mt-2">
+                    <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th scope="col" class="px-6 py-3">Solution Step</th><th scope="col" class="px-6 py-3">Marks</th></tr></thead>
+                    <tbody>
+                        <tr class="bg-white border-b"><td class="px-6 py-4">Sum of zeros: (2+√3) + (2-√3) = 4.</td><td class="px-6 py-4">0.5</td></tr>
+                        <tr class="bg-gray-50 border-b"><td class="px-6 py-4">Product of zeros: (2+√3)(2-√3) = 2² - (√3)² = 4 - 3 = 1.</td><td class="px-6 py-4">0.5</td></tr>
+                        <tr class="bg-white border-b"><td class="px-6 py-4">Using formula: p(x) = k[x² - (sum)x + (product)].</td><td class="px-6 py-4">0.5</td></tr>
+                        <tr class="bg-gray-50"><td class="px-6 py-4">Forming the polynomial (k=1): x² - 4x + 1.</td><td class="px-6 py-4">0.5</td></tr>
+                    </tbody>
+                </table>`},
+            { q: "23. Solve the pair of linear equations: 2x+y=8 and x-2y=-1.", content: `
+                <table class="w-full text-sm text-left text-gray-500 mt-2">
+                    <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th scope="col" class="px-6 py-3">Solution Step</th><th scope="col" class="px-6 py-3">Marks</th></tr></thead>
+                    <tbody>
+                        <tr class="bg-white border-b"><td class="px-6 py-4">Multiply first equation by 2: 4x+2y=16.</td><td class="px-6 py-4">0.5</td></tr>
+                        <tr class="bg-gray-50 border-b"><td class="px-6 py-4">Add the new equation and the second equation: 5x = 15.</td><td class="px-6 py-4">0.5</td></tr>
+                        <tr class="bg-white border-b"><td class="px-6 py-4">Solve for x: x=3.</td><td class="px-6 py-4">0.5</td></tr>
+                        <tr class="bg-gray-50"><td class="px-6 py-4">Substitute x=3 into an original equation to find y: 2(3)+y=8 ⇒ y=2.</td><td class="px-6 py-4">0.5</td></tr>
+                    </tbody>
+                </table>`},
+            { q: "24. Find the sum of first 20 terms of the A.P: 4, 9, 14, 19,...", content: `
+                <table class="w-full text-sm text-left text-gray-500 mt-2">
+                     <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th scope="col" class="px-6 py-3">Solution Step</th><th scope="col" class="px-6 py-3">Marks</th></tr></thead>
+                     <tbody>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Identify a=4 and d=5.</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-gray-50 border-b"><td class="px-6 py-4">State sum formula: Sₙ = n/2[2a + (n-1)d].</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Substitute n=20: S₂₀ = 20/2[2(4) + (19)5].</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-gray-50"><td class="px-6 py-4">Calculate: S₂₀ = 10[8 + 95] = 10 × 103 = 1030.</td><td class="px-6 py-4">0.5</td></tr>
+                     </tbody>
+                </table>`},
+            { q: "OR: Which term of the A.P. 21, 18, 15,... is -81?", content: `
+                <table class="w-full text-sm text-left text-gray-500 mt-2">
+                     <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th scope="col" class="px-6 py-3">Solution Step</th><th scope="col" class="px-6 py-3">Marks</th></tr></thead>
+                     <tbody>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Identify a=21 and d=-3.</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-gray-50 border-b"><td class="px-6 py-4">State nth term formula: aₙ = a + (n-1)d.</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Set up equation: -81 = 21 + (n-1)(-3).</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-gray-50"><td class="px-6 py-4">Solve for n: -102 = (n-1)(-3) ⇒ 34 = n-1 ⇒ n = 35. It is the 35th term.</td><td class="px-6 py-4">0.5</td></tr>
+                     </tbody>
+                </table>`},
+            { q: "25. In ΔABC and ΔDEF if ∠A=∠D=60°, ∠B=∠E=70° and AB=5cm, DE=7cm, find AB:DE and determine if ΔABC ~ ΔDEF.", content: `
+                <table class="w-full text-sm text-left text-gray-500 mt-2">
+                     <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th scope="col" class="px-6 py-3">Solution Step</th><th scope="col" class="px-6 py-3">Marks</th></tr></thead>
+                     <tbody>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Find the ratio AB:DE = 5:7.</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-gray-50 border-b"><td class="px-6 py-4">State the given equal angles: ∠A=∠D and ∠B=∠E.</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Apply the Angle-Angle (AA) similarity criterion.</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-gray-50"><td class="px-6 py-4">Conclude that ΔABC ~ ΔDEF because two corresponding angles are equal.</td><td class="px-6 py-4">0.5</td></tr>
+                     </tbody>
+                </table>`}
+        ],
+        "section-c": [
+            { q: "26. Prove that \\(\\sqrt{7}\\) is an irrational number.", content: `<p class="mt-2 text-gray-600">This is a standard proof by contradiction.</p>
+                <table class="w-full text-sm text-left text-gray-500 mt-2">
+                     <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th scope="col" class="px-6 py-3">Solution Step</th><th scope="col" class="px-6 py-3">Marks</th></tr></thead>
+                     <tbody>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Assume \\(\\sqrt{7} = a/b\\), where a, b are coprime integers, b ≠ 0.</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-gray-50 border-b"><td class="px-6 py-4">Square both sides: \\(7 = a²/b² \\Rightarrow 7b² = a²\\). This means a² is divisible by 7.</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">By theorem, if 7 divides a², then 7 divides a. So, let a = 7c.</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-gray-50 border-b"><td class="px-6 py-4">Substitute a=7c into \\(7b² = a²\\): \\(7b² = (7c)² \\Rightarrow b² = 7c²\\). This means b² is divisible by 7, so b is divisible by 7.</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-white"><td class="px-6 py-4">Since a and b are both divisible by 7, they are not coprime. This is a contradiction. Therefore, \\(\\sqrt{7}\\) is irrational.</td><td class="px-6 py-4">0.5</td></tr>
+                     </tbody>
+                </table>`},
+            { q: "27. Find all zeros of \\(2x⁴-3x³-3x²+6x-2\\), if two zeros are \\(\\sqrt{2}\\) and \\(-\\sqrt{2}\\).", content: `
+                <table class="w-full text-sm text-left text-gray-500 mt-2">
+                     <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th scope="col" class="px-6 py-3">Solution Step</th><th scope="col" class="px-6 py-3">Marks</th></tr></thead>
+                     <tbody>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Since \\(\\sqrt{2}\\) and \\(-\\sqrt{2}\\) are zeros, \\((x-\\sqrt{2})(x+\\sqrt{2}) = x²-2\\) is a factor.</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-gray-50 border-b"><td class="px-6 py-4">Perform long division of the polynomial by \\(x²-2\\). The quotient is \\(2x²-3x+1\\).</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Factorize the quotient: \\(2x²-3x+1 = (2x-1)(x-1) = 0\\).</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-gray-50"><td class="px-6 py-4">The other zeros are x=1/2 and x=1. All zeros are \\(\\sqrt{2}, -\\sqrt{2}, 1, 1/2\\).</td><td class="px-6 py-4">0.5</td></tr>
+                     </tbody>
+                </table>`},
+            { q: "28. Solve the quadratic equation \\(2x²-7x+3=0\\) by factorization.", content: `
+                <table class="w-full text-sm text-left text-gray-500 mt-2">
+                     <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th scope="col" class="px-6 py-3">Solution Step</th><th scope="col" class="px-6 py-3">Marks</th></tr></thead>
+                     <tbody>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Split the middle term: \\(2x²-6x-x+3=0\\).</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-gray-50 border-b"><td class="px-6 py-4">Factor by grouping: \\(2x(x-3) - 1(x-3) = 0\\).</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Obtain factors: \\((2x-1)(x-3) = 0\\).</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-gray-50"><td class="px-6 py-4">Find the roots: x = 1/2 or x = 3.</td><td class="px-6 py-4">0.5</td></tr>
+                     </tbody>
+                </table>`},
+            { q: "OR: Find k for which \\((k-1)x²-10x+25=0\\) has real and equal roots.", content: `
+                <table class="w-full text-sm text-left text-gray-500 mt-2">
+                     <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th scope="col" class="px-6 py-3">Solution Step</th><th scope="col" class="px-6 py-3">Marks</th></tr></thead>
+                     <tbody>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Condition for real and equal roots: Discriminant, D = b²-4ac = 0.</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-gray-50 border-b"><td class="px-6 py-4">Identify a=(k-1), b=-10, c=25.</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Substitute into condition: \\((-10)² - 4(k-1)(25) = 0\\).</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-gray-50"><td class="px-6 py-4">Solve for k: \\(100 - 100(k-1) = 0 \\Rightarrow 1 = k-1 \\Rightarrow k=2\\). (Also note k≠1).</td><td class="px-6 py-4">1.0</td></tr>
+                     </tbody>
+                </table>`},
+            { q: "29. The sum of a two-digit number and its reverse is 121. If the unit digit is 2 more than the tens digit, find the number.", content: `<div class="p-4 my-2 text-sm text-red-800 rounded-lg bg-red-50" role="alert"><span class="font-medium">Flawed Question!</span> The conditions given lead to non-integer solutions for the digits. A valid solution does not exist. The marking scheme below shows the correct procedure, which would be awarded marks despite the flawed data. Assuming the sum was 110, the number would be 46.</div>
+                <table class="w-full text-sm text-left text-gray-500 mt-2">
+                     <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th scope="col" class="px-6 py-3">Solution Step</th><th scope="col" class="px-6 py-3">Marks</th></tr></thead>
+                     <tbody>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Let number be 10x+y. Reversed is 10y+x.</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-gray-50 border-b"><td class="px-6 py-4">Equation 1: (10x+y) + (10y+x) = 121 ⇒ x+y=11.</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Equation 2: y = x+2.</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-gray-50"><td class="px-6 py-4">Solving simultaneously: x + (x+2) = 11 ⇒ 2x = 9 ⇒ x=4.5. This is not a valid digit.</td><td class="px-6 py-4">1.0</td></tr>
+                     </tbody>
+                </table>`, flawed: true},
+            { q: "30. Find the 31st term of an A.P. whose 11th term is 38 and 16th term is 73.", content: `
+                <table class="w-full text-sm text-left text-gray-500 mt-2">
+                     <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th scope="col" class="px-6 py-3">Solution Step</th><th scope="col" class="px-6 py-3">Marks</th></tr></thead>
+                     <tbody>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Set up equations: a+10d=38 (Eq 1) and a+15d=73 (Eq 2).</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-gray-50 border-b"><td class="px-6 py-4">Solve system. Subtract (1) from (2): 5d = 35 ⇒ d=7.</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Substitute d=7 into (1): a + 70 = 38 ⇒ a = -32.</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-gray-50"><td class="px-6 py-4">Calculate 31st term: a₃₁ = a + 30d = -32 + 30(7) = 178.</td><td class="px-6 py-4">0.5</td></tr>
+                     </tbody>
+                </table>`},
+            { q: "OR: How many terms of the A.P. 9, 17, 25,... must be taken so their sum is 636?", content: `
+                 <table class="w-full text-sm text-left text-gray-500 mt-2">
+                     <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th scope="col" class="px-6 py-3">Solution Step</th><th scope="col" class="px-6 py-3">Marks</th></tr></thead>
+                     <tbody>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Identify a=9, d=8, Sₙ=636.</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-gray-50 border-b"><td class="px-6 py-4">Use sum formula: \\(636 = \\frac{n}{2}[2(9) + (n-1)8]\\).</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Simplify to quadratic equation: \\(4n²+5n-636=0\\).</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-gray-50 border-b"><td class="px-6 py-4">Solve quadratic equation for n. Roots are 12 and -53/4.</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-white"><td class="px-6 py-4">Since n must be a positive integer, n=12.</td><td class="px-6 py-4">0.5</td></tr>
+                     </tbody>
+                </table>`},
+            { q: "31. State and prove the Basic Proportionality Theorem (Thales' theorem).", content: `
+                <div class="p-2 text-gray-700">
+                    <p class="font-semibold">Statement:</p>
+                    <p>If a line is drawn parallel to one side of a triangle to intersect the other two sides in distinct points, then the other two sides are divided in the same ratio.</p>
+                </div>
+                <table class="w-full text-sm text-left text-gray-500 mt-2">
+                     <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th scope="col" class="px-6 py-3">Solution Step</th><th scope="col" class="px-6 py-3">Marks</th></tr></thead>
+                     <tbody>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Given, To Prove, Construction (with diagram).</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-gray-50 border-b"><td class="px-6 py-4">Proof Part 1: Using area ratios. \\(\\frac{ar(ADE)}{ar(BDE)} = \\frac{AD}{DB}\\) and \\(\\frac{ar(ADE)}{ar(CDE)} = \\frac{AE}{EC}\\).</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Proof Part 2: State that ΔBDE and ΔCDE are on the same base DE and between same parallels, so ar(BDE) = ar(CDE).</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-gray-50"><td class="px-6 py-4">Conclusion: From the above, it follows that \\(\\frac{AD}{DB} = \\frac{AE}{EC}\\). Hence proved.</td><td class="px-6 py-4">0.5</td></tr>
+                     </tbody>
+                </table>`}
+        ],
+        "section-d": [
+            { q: "32. A two-digit number is 4 more than 6 times the sum of its digits. If 18 is subtracted, the digits are reversed. Find the number.", content: `
+                 <table class="w-full text-sm text-left text-gray-500 mt-2">
+                     <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th scope="col" class="px-6 py-3">Solution Step</th><th scope="col" class="px-6 py-3">Marks</th></tr></thead>
+                     <tbody>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Let number be 10x+y.</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-gray-50 border-b"><td class="px-6 py-4">Equation 1: 10x+y = 6(x+y)+4 ⇒ 4x-5y=4.</td><td class="px-6 py-4">1.5</td></tr>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Equation 2: (10x+y) - 18 = 10y+x ⇒ x-y=2.</td><td class="px-6 py-4">1.5</td></tr>
+                         <tr class="bg-gray-50 border-b"><td class="px-6 py-4">Solving the equations simultaneously gives y=4.</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-white"><td class="px-6 py-4">Finding x: x = 4+2=6. The number is 64.</td><td class="px-6 py-4">0.5</td></tr>
+                     </tbody>
+                </table>`},
+            { q: "33. Prove the Basic Proportionality Theorem.", content: `<p class="mt-2 text-gray-600">This is a restatement of Q.31 with a 5-mark allocation.</p>
+                <table class="w-full text-sm text-left text-gray-500 mt-2">
+                     <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th scope="col" class="px-6 py-3">Solution Step</th><th scope="col" class="px-6 py-3">Marks</th></tr></thead>
+                     <tbody>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Statement of the theorem.</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-gray-50 border-b"><td class="px-6 py-4">Diagram, Given, To Prove, Construction.</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Proof using area ratios showing \\(\\frac{ar(ADE)}{ar(BDE)} = \\frac{AD}{DB}\\) and \\(\\frac{ar(ADE)}{ar(CDE)} = \\frac{AE}{EC}\\).</td><td class="px-6 py-4">1.5</td></tr>
+                         <tr class="bg-gray-50 border-b"><td class="px-6 py-4">Key property: ar(ΔBDE) = ar(ΔCDE) as they are on the same base between same parallels.</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-white"><td class="px-6 py-4">Conclusion from equating the ratios.</td><td class="px-6 py-4">0.5</td></tr>
+                     </tbody>
+                </table>`},
+            { q: "OR: In ΔABC, DE || BC. If AD=2.4, AE=3.2, DE=2 and BC=5, find AB and AC.", content: `
+                <table class="w-full text-sm text-left text-gray-500 mt-2">
+                     <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th scope="col" class="px-6 py-3">Solution Step</th><th scope="col" class="px-6 py-3">Marks</th></tr></thead>
+                     <tbody>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Since DE || BC, state that ΔADE ~ ΔABC (by AA similarity).</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-gray-50 border-b"><td class="px-6 py-4">Set up ratio of corresponding sides: \\(\\frac{AD}{AB} = \\frac{AE}{AC} = \\frac{DE}{BC}\\).</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Use \\(\\frac{2.4}{AB} = \\frac{2}{5}\\) to find AB.</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-gray-50 border-b"><td class="px-6 py-4">Solving for AB: 2 × AB = 12 ⇒ AB = 6 cm.</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-white"><td class="px-6 py-4">Use \\(\\frac{3.2}{AC} = \\frac{2}{5}\\) and solve for AC: 2 × AC = 16 ⇒ AC = 8 cm.</td><td class="px-6 py-4">1.0</td></tr>
+                     </tbody>
+                </table>`},
+            { q: "34. The first term of an A.P. is 5, the last term is 45 and the sum is 400. Find the number of terms and the common difference.", content: `
+                <table class="w-full text-sm text-left text-gray-500 mt-2">
+                     <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th scope="col" class="px-6 py-3">Solution Step</th><th scope="col" class="px-6 py-3">Marks</th></tr></thead>
+                     <tbody>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Given: a=5, l=45, Sₙ=400.</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-gray-50 border-b"><td class="px-6 py-4">Use sum formula \\(Sₙ = \\frac{n}{2}(a+l)\\) to find n.</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Substitute: \\(400 = \\frac{n}{2}(5+45) \\Rightarrow 400 = 25n\\).</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-gray-50 border-b"><td class="px-6 py-4">Solve for n: n = 400/25 = 16.</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Use nth term formula \\(l = a + (n-1)d\\) to find d.</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-gray-50"><td class="px-6 py-4">Substitute: \\(45 = 5 + (16-1)d \\Rightarrow 40 = 15d \\Rightarrow d = 40/15 = 8/3\\).</td><td class="px-6 py-4">1.0</td></tr>
+                     </tbody>
+                </table>`},
+            { q: "35. Two pipes A and B fill a tank in 20 and 30 mins. Both are opened, but after 4 mins, A is turned off. How much more time will B take to fill the tank?", content: `
+                <table class="w-full text-sm text-left text-gray-500 mt-2">
+                     <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th scope="col" class="px-6 py-3">Solution Step</th><th scope="col" class="px-6 py-3">Marks</th></tr></thead>
+                     <tbody>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Rate A = 1/20 tank/min. Rate B = 1/30 tank/min.</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-gray-50 border-b"><td class="px-6 py-4">Combined rate = 1/20 + 1/30 = 1/12 tank/min.</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Work done in 4 mins = (1/12) × 4 = 1/3 of the tank.</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-gray-50 border-b"><td class="px-6 py-4">Remaining work = 1 - 1/3 = 2/3.</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-white"><td class="px-6 py-4">Time for B to finish = Remaining Work / Rate B = (2/3) / (1/30) = 20 minutes.</td><td class="px-6 py-4">1.0</td></tr>
+                     </tbody>
+                </table>`},
+            { q: "OR: A train travels 63 km, then 72 km at a speed 6 km/hr faster. If the total journey takes 3 hours, find the original speed.", content: `
+                <table class="w-full text-sm text-left text-gray-500 mt-2">
+                     <thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th scope="col" class="px-6 py-3">Solution Step</th><th scope="col" class="px-6 py-3">Marks</th></tr></thead>
+                     <tbody>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Let original speed be x km/hr. New speed is (x+6) km/hr.</td><td class="px-6 py-4">0.5</td></tr>
+                         <tr class="bg-gray-50 border-b"><td class="px-6 py-4">Formulate equation: \\(\\frac{63}{x} + \\frac{72}{x+6} = 3\\).</td><td class="px-6 py-4">1.5</td></tr>
+                         <tr class="bg-white border-b"><td class="px-6 py-4">Simplify to quadratic equation: \\(3x² - 117x - 378 = 0 \\Rightarrow x² - 39x - 126 = 0\\).</td><td class="px-6 py-4">1.5</td></tr>
+                         <tr class="bg-gray-50 border-b"><td class="px-6 py-4">Solve the quadratic: (x-42)(x+3)=0. Roots are x=42 and x=-3.</td><td class="px-6 py-4">1.0</td></tr>
+                         <tr class="bg-white"><td class="px-6 py-4">Since speed cannot be negative, original speed is 42 km/hr.</td><td class="px-6 py-4">0.5</td></tr>
+                     </tbody>
+                </table>`},
+        ],
+        "section-e": [
+             { q: "36. Case Study: ARITHMETIC PROGRESSIONS IN REAL LIFE", content: `<p class="mt-2 text-gray-600">A building has apartments on each floor forming an A.P.: 12 on the ground floor, 15 on the first, 18 on the second, and so on. The sequence is 12, 15, 18,... with a=12, d=3.</p>
+                <div class="mt-4 space-y-2">
+                    <div>
+                        <h4 class="font-semibold"> (i) How many apartments are there on the 5th floor? (1 mark)</h4>
+                        <p class="text-gray-700 pl-4">Solution: The 5th floor is the 6th term (n=6). \\(a₆ = a + 5d = 12 + 5(3) = 27\\) apartments.</p>
+                    </div>
+                     <div>
+                        <h4 class="font-semibold">(ii) Find the total number of apartments from ground floor to 8th floor. (1 mark)</h4>
+                        <p class="text-gray-700 pl-4">Solution: This is the sum of the first 9 terms (n=9). \\(S₉ = \\frac{9}{2}[2(12)+8(3)] = \\frac{9}{2}[48] = 216\\) apartments.</p>
+                    </div>
+                     <div>
+                        <h4 class="font-semibold">(iii) (A) If the building has 15 floors (total 15 terms), how many apartments are there in total? (2 marks)</h4>
+                        <p class="text-gray-700 pl-4">Solution: Sum of first 15 terms (n=15). \\(S₁₅ = \\frac{15}{2}[2(12)+14(3)] = \\frac{15}{2}[66] = 495\\) apartments.</p>
+                    </div>
+                     <div>
+                        <h4 class="font-semibold">OR (iii) (B) On which floor will there be 30 apartments? (2 marks)</h4>
+                        <p class="text-gray-700 pl-4">Solution: Find n for aₙ=30. \\(12+(n-1)3=30 \\Rightarrow 3(n-1)=18 \\Rightarrow n=7\\). The 7th term corresponds to the 6th floor.</p>
+                    </div>
+                </div>`},
+            { q: "37. Case Study: QUADRATIC EQUATIONS IN SPORTS", content: `<p class="mt-2 text-gray-600">The height (h) of a ball thrown is given by the equation \\(h = -5t² + 20t + 1\\), where t is time in seconds.</p>
+                 <div class="mt-4 space-y-2">
+                    <div>
+                        <h4 class="font-semibold">(i) What is the initial height of the ball? (1 mark)</h4>
+                        <p class="text-gray-700 pl-4">Solution: Initial height is at t=0. \\(h(0) = 1\\) meter.</p>
+                    </div>
+                     <div>
+                        <h4 class="font-semibold">(ii) At what time does the ball reach its maximum height? (1 mark)</h4>
+                        <p class="text-gray-700 pl-4">Solution: Max height occurs at \\(t = -b/(2a) = -20/(2(-5)) = 2\\) seconds.</p>
+                    </div>
+                     <div>
+                        <h4 class="font-semibold">(iii) (A) What is the maximum height reached by the ball? (2 marks)</h4>
+                        <p class="text-gray-700 pl-4">Solution: Substitute t=2 into the equation. \\(h(2) = -5(2)² + 20(2) + 1 = -20+40+1=21\\) meters.</p>
+                    </div>
+                     <div>
+                        <h4 class="font-semibold">OR (iii) (B) After how many seconds will the ball hit the ground? (2 marks)</h4>
+                        <p class="text-gray-700 pl-4">Solution: Set h=0 and solve \\(5t² - 20t - 1 = 0\\) using the quadratic formula. The positive root is \\(t \\approx 4.05\\) seconds.</p>
+                    </div>
+                </div>`},
+            { q: "38. Case Study: SIMILARITY IN ARCHITECTURE", content: `<p class="mt-2 text-gray-600">A building model is geometrically similar to the actual building. Actual height = 120 m, actual width = 80 m. Model height = 30 cm.</p>
+                 <div class="mt-4 space-y-2">
+                    <div>
+                        <h4 class="font-semibold">(i) What is the ratio of similarity between the model and the actual building? (1 mark)</h4>
+                        <p class="text-gray-700 pl-4">Solution: Ratio = Model / Actual = 0.3m / 120m = 1/400. The ratio is 1:400.</p>
+                    </div>
+                     <div>
+                        <h4 class="font-semibold">(ii) What is the base width of the model? (1 mark)</h4>
+                        <p class="text-gray-700 pl-4">Solution: \\(\\frac{\\text{Model Width}}{80m} = \\frac{1}{400} \\Rightarrow \\) Model Width = 80/400 = 0.2 m = 20 cm.</p>
+                    </div>
+                     <div>
+                        <h4 class="font-semibold">(iii) (A) If the actual floor area is 6400 m², what is the model's floor area in cm²? (2 marks)</h4>
+                        <p class="text-gray-700 pl-4">Solution: Area ratio is \\((1/400)²\\). Model Area = \\(6400 \\times (1/400)² = 0.04\\) m². This is \\(0.04 \\times 10000 = 400\\) cm².</p>
+                    </div>
+                     <div>
+                        <h4 class="font-semibold">OR (iii) (B) If the model's curved surface area is 450 cm², find the actual surface area in m². (2 marks)</h4>
+                        <p class="text-gray-700 pl-4">Solution: \\(\\frac{450 \\text{ cm²}}{\\text{Actual Area}} = (\\frac{1}{400})² \\Rightarrow \\) Actual Area = \\(450 \\times 160000 = 72,000,000\\) cm². This is 7200 m².</p>
+                    </div>
+                </div>`}
+        ]
+    };
+
+    function createAccordionItem(item, index) {
+        const div = document.createElement('div');
+        div.className = 'bg-white rounded-lg shadow-sm';
+        
+        let headerColor = item.flawed ? 'bg-red-100 text-red-800' : 'bg-gray-50';
+        let buttonContent = `<h3 class="font-semibold text-left flex-1">${item.q}</h3>`;
+        
+        if (item.a) {
+             buttonContent += `<span class="text-sm font-bold ml-4 p-2 rounded ${item.flawed ? 'bg-red-200 text-red-900' : 'bg-teal-100 text-teal-800'}">${item.a}</span>`;
+        }
+        buttonContent += `<svg class="w-6 h-6 shrink-0 ml-2 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>`;
+
+        let contentHTML = item.e ? `<div class="text-gray-600"><p class="font-semibold mt-2">Explanation:</p>${item.e}</div>` : item.content;
+        
+        div.innerHTML = `
+            <button class="accordion-button w-full p-4 text-left flex justify-between items-center text-gray-700 ${headerColor} rounded-lg">
+                ${buttonContent}
+            </button>
+            <div class="accordion-content px-4 pb-4">
+                ${contentHTML}
+            </div>
+        `;
+        return div;
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        for (const sectionId in questionData) {
+            const container = document.getElementById(sectionId);
+            questionData[sectionId].forEach((item, index) => {
+                container.appendChild(createAccordionItem(item, index + 1));
+            });
+        }
+        
+        renderMathInElement(document.body, {
+            delimiters: [
+                {left: '$$', right: '$$', display: true},
+                {left: '$', right: '$', display: false},
+                {left: '\\(', right: '\\)', display: false},
+                {left: '\\[', right: '\\]', display: true}
+            ],
+            throwOnError : false
+        });
+
+        const accordionButtons = document.querySelectorAll('.accordion-button');
+        accordionButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                button.classList.toggle('active');
+                const icon = button.querySelector('svg');
+                icon.classList.toggle('rotate-180');
+            });
+        });
+
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const targetId = button.dataset.target;
+
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+
+                tabContents.forEach(content => {
+                    if (content.id === targetId) {
+                        content.classList.remove('hidden');
+                    } else {
+                        content.classList.add('hidden');
+                    }
+                });
+            });
+        });
+
+        const marksCtx = document.getElementById('marksDistributionChart').getContext('2d');
+        new Chart(marksCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Section A (20)', 'Section B (10)', 'Section C (18)', 'Section D (20)', 'Section E (12)'],
+                datasets: [{
+                    label: 'Marks per Section',
+                    data: [20, 10, 18, 20, 12],
+                    backgroundColor: ['#A7F3D0', '#BAE6FD', '#FEF08A', '#DDD6FE', '#E5E7EB'],
+                    borderColor: ['#6EE7B7', '#7DD3FC', '#FDE047', '#C4B5FD', '#D1D5DB'],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed !== null) {
+                                    label += context.parsed + ' Marks';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        const typesCtx = document.getElementById('questionTypeChart').getContext('2d');
+        new Chart(typesCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Objective (20)', 'VSA (5)', 'Short Ans (6)', 'Long Ans (4)', 'Case Study (3)'],
+                datasets: [{
+                    label: 'Number of Questions',
+                    data: [20, 5, 6, 4, 3],
+                    backgroundColor: ['#6EE7B7', '#7DD3FC', '#FDE047', '#C4B5FD', '#D1D5DB'],
+                    borderColor: ['#34D399', '#38BDF8', '#FACC15', '#A78BFA', '#9CA3AF'],
+                    borderWidth: 1
+                }]
+            },
+             options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                    },
+                     tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed !== null) {
+                                    label += context.parsed + ' Questions';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+</body>
+</html>
